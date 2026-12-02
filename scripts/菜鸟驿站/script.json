@@ -1,0 +1,42 @@
+{
+  "localizedNames" : {
+    "de" : "",
+    "it" : "",
+    "en" : "Cainiao Station",
+    "pt" : "",
+    "ja" : "",
+    "es" : "",
+    "ru" : "",
+    "fr" : "",
+    "zh" : "菜鸟驿站"
+  },
+  "runInApp" : false,
+  "version" : "1.0.0",
+  "permissions" : null,
+  "remoteResource" : null,
+  "icon" : "square.2.layers.3d.fill",
+  "color" : "rgba(243, 159, 68,1)",
+  "contributors" : [
+
+  ],
+  "author" : null,
+  "intentInputTypes" : [
+
+  ],
+  "iconImage" : null,
+  "name" : "菜鸟驿站",
+  "localizedDescriptions" : {
+    "de" : "",
+    "it" : "",
+    "en" : "Pickup codes from Cainiao via Taobao cookie (Loon auto-extract): widgets, Live Activity, and station grouping.",
+    "pt" : "",
+    "ja" : "",
+    "es" : "",
+    "ru" : "",
+    "fr" : "",
+    "zh" : "淘宝 Cookie 直连菜鸟接口（Loon 自动提取 Cookie）：取件码、驿站分组、桌面小组件与灵动岛实时活动。"
+  },
+  "entry" : "index.tsx",
+  "description" : "Pickup codes from Cainiao via Taobao cookie (Loon auto-extract): widgets, Live Activity, and station grouping.",
+  "remoteDefinitionId" : null
+}
