@@ -1,0 +1,10 @@
+#!name=菜鸟驿站 Cookie
+#!desc=配合 Scripting「菜鸟驿站」脚本：① 从淘宝 App 流量自动提取 Cookie；② 脚本请求 acs.m.taobao.com/__cainiao_cookie_pull__ 时合成响应把 Cookie 返回给脚本（全自动，无需手动粘贴）。导入本插件并信任 MITM 证书即可。
+#!icon=https://raw.githubusercontent.com/Nanako718/Scripting/main/images/10099.png
+
+[Script]
+http-request ^https:\/\/acs\.m\.taobao\.com\/__cainiao_cookie_pull__ script-path=https://raw.githubusercontent.com/Nanako718/Scripting/main/Loon/cainiaoCookieServe.js, requires-body=false, timeout=5000, tag=菜鸟驿站-返回Cookie
+http-request ^https:\/\/[a-z0-9A-Z.-]*\.taobao\.com\/ script-path=https://raw.githubusercontent.com/Nanako718/Scripting/main/Loon/cainiaoCookieExtract.js, requires-body=false, timeout=5000, tag=菜鸟驿站-提取Cookie
+
+[MITM]
+hostname = *.taobao.com
