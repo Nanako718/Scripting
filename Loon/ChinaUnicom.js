@@ -1,8 +1,12 @@
 /*
 获取方式：
-1. 打开【中国联通】官方 App
-2. 进入首页的「流量查询」页面，触发接口
-3. 脚本将自动抓取 Cookie 并写入持久化键 10010.cookie
+1. 打开【中国联通】官方 App（任意页面均可）
+2. 脚本在携带 JSESSIONID 的请求上自动抓取完整 Cookie
+3. Cookie 变化时写入持久化键 10010.cookie 并弹出通知
+
+说明：旧版匹配的 smartwisdomCommon 接口已在 App 新版中下线，
+现改为按域名匹配 m.client.10010.com，以 JSESSIONID 作为
+"完整 Cookie 载荷"的判定条件，不再依赖具体接口路径。
 */
 
 const APIKey = '10010'; // 日志前缀；Cookie 实际写入键名见 COOKIE_KEY
@@ -18,22 +22,22 @@ function GetCookie() {
     const headers = $request.headers || {};
     const cookie = headers.Cookie || headers.cookie || '';
 
-    $.log(headers);
+    $.log(`${$request.method} ${$request.url}`);
 
     if (cookie && cookie.indexOf('JSESSIONID') > -1) {
-        $.write(cookie, COOKIE_KEY);
-
-        $.notify(
-            '中国联通',
-            'Cookie 写入成功',
-            '已写入 10010.cookie'
-        );
+        const old = $.read(COOKIE_KEY);
+        if (old !== cookie) {
+            $.write(cookie, COOKIE_KEY);
+            $.notify(
+                '中国联通',
+                'Cookie 写入成功',
+                '已写入 10010.cookie'
+            );
+        } else {
+            $.log('Cookie 未变化，跳过写入');
+        }
     } else {
-        $.notify(
-            '中国联通',
-            '未检测到 JSESSIONID',
-            '请在【首页-流量查询】界面重新触发一次'
-        );
+        $.log('该请求不含 JSESSIONID，跳过');
     }
 
     $.done();
