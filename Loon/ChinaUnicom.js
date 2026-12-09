@@ -2,15 +2,19 @@
 获取方式：
 1. 打开【中国联通】官方 App（任意页面均可）
 2. 脚本在携带 JSESSIONID 的请求上自动抓取完整 Cookie
-3. Cookie 变化时写入持久化键 10010.cookie 并弹出通知
+3. 写入持久化键 10010.cookie，通知按 NOTIFY_INTERVAL_MS 节流
 
 说明：旧版匹配的 smartwisdomCommon 接口已在 App 新版中下线，
 现改为按域名匹配 m.client.10010.com，以 JSESSIONID 作为
 "完整 Cookie 载荷"的判定条件，不再依赖具体接口路径。
+注意：JSESSIONID/acw_tc 每个请求都会轮换，Cookie 字符串必然
+变化，因此通知不能按"内容变化"去重，只能按时间节流。
 */
 
 const APIKey = '10010'; // 日志前缀；Cookie 实际写入键名见 COOKIE_KEY
 const COOKIE_KEY = '#10010.cookie'; // Loon 持久化：去掉 # 后为 10010.cookie
+const NOTIFY_KEY = 'lastNotify'; // 上次通知时间，存在 10010 缓存空间
+const NOTIFY_INTERVAL_MS = 5 * 60 * 1000; // 通知节流：5 分钟内最多弹一次
 
 $ = new API(APIKey, true);
 
@@ -25,16 +29,19 @@ function GetCookie() {
     $.log(`${$request.method} ${$request.url}`);
 
     if (cookie && cookie.indexOf('JSESSIONID') > -1) {
-        const old = $.read(COOKIE_KEY);
-        if (old !== cookie) {
-            $.write(cookie, COOKIE_KEY);
+        $.write(cookie, COOKIE_KEY);
+
+        const now = Date.now();
+        const last = Number($.read(NOTIFY_KEY) || 0);
+        if (now - last >= NOTIFY_INTERVAL_MS) {
+            $.write(now, NOTIFY_KEY);
             $.notify(
                 '中国联通',
                 'Cookie 写入成功',
                 '已写入 10010.cookie'
             );
         } else {
-            $.log('Cookie 未变化，跳过写入');
+            $.log(`已写入，通知节流中（${Math.ceil((NOTIFY_INTERVAL_MS - (now - last)) / 1000)}s 内不重复通知）`);
         }
     } else {
         $.log('该请求不含 JSESSIONID，跳过');
